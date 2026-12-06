@@ -12,7 +12,7 @@
  *   anything else is a paragraph. Blank lines separate blocks.
  */
 
-export const TEMPLATE_VERSION = "1.0";
+export const TEMPLATE_VERSION = "1.1";
 
 export const DOCUMENT_TITLE =
   "MOMAR Exploration Technologies – Partner Collaboration Letter of Intent";
@@ -21,8 +21,8 @@ export const MOMAR_SIGNATORY = {
   name: "Pakala Durga Prashad Reddy",
   title: "Founder",
   company: "MOMAR Exploration Technologies",
-  email: "durgaprashadreddy9966@gmail.com",
-  website: "momar.si",
+  email: "durgaprashad@momar.si",
+  website: "www.momar.si",
   /** The founder's fixed signature, rendered the same way on every agreement. */
   signature: "Durga Prashad",
 } as const;
@@ -43,59 +43,63 @@ export const AGREEMENT_TEMPLATE = `# ${DOCUMENT_TITLE}
 
 ## 1. Parties
 
-This Letter of Intent ("Letter") is between:
+This Letter of Intent (the "Letter") is made on {{date}} between:
 
-- MOMAR Exploration Technologies, represented by ${MOMAR_SIGNATORY.name}, ${MOMAR_SIGNATORY.title} (${MOMAR_SIGNATORY.email}, ${MOMAR_SIGNATORY.website}) ("MOMAR"); and
+- MOMAR Exploration Technologies ("MOMAR"), represented by ${MOMAR_SIGNATORY.name}, ${MOMAR_SIGNATORY.title} (${MOMAR_SIGNATORY.email}; ${MOMAR_SIGNATORY.website}); and
 
-- {{partner_name}}, {{partner_role}}, on behalf of {{partner_company}}, {{partner_country}} (the "Partner").
+- {{partner_company}}, {{partner_country}} (the "Partner"), represented by {{partner_name}}, {{partner_role}}.
 
-## 2. About MOMAR
+MOMAR and the Partner are each referred to as a "Party" and together as the "Parties".
 
-MOMAR is a mission-planning and physics-simulation platform for Moon and Mars surface missions. It brings together landing-site analysis, rover route planning, physics simulation and SOZO, MOMAR's AI mission assistant.
+## 2. Background
+
+MOMAR develops a mission-planning and physics-simulation platform for lunar and Martian surface operations. The platform supports landing-site analysis, rover traverse planning, physics-based simulation and SOZO, MOMAR's AI mission assistant.
 
 ## 3. Purpose
 
-MOMAR and the Partner intend to explore a collaboration of this type: {{partnership_type}}. This may include pilot studies, feedback on the platform, data or technology exchange, and joint research.
+The purpose of this Letter is to record the Parties' mutual intention to explore a collaboration of the following type: {{partnership_type}}. The collaboration may include pilot studies, structured feedback on the platform, the exchange of data or technology, and joint research.
 
-## 4. Intended activities
+## 4. Scope of collaboration
 
-- Product feedback sessions with the MOMAR team.
+Subject to mutual agreement, the Parties anticipate the following activities:
 
-- A pilot landing-site or rover traverse study.
+- Structured product feedback sessions with the MOMAR team.
 
-- Sharing non-confidential mission requirements and use cases.
+- A pilot landing-site assessment or rover traverse study.
 
-- Exchanging data, tools or technical know-how where both parties agree.
+- The sharing of non-confidential mission requirements and use cases.
 
-- Joint publications or announcements, only with both parties' written approval.
+- The exchange of data, tools or technical expertise, where both Parties agree.
 
-## 5. Priority access
+- Joint publications or public announcements, subject to the prior written approval of both Parties.
 
-The Partner receives early access to new MOMAR features and priority scheduling for pilot studies.
+## 5. Partner benefits
+
+During the term of this Letter, the Partner will receive early access to new MOMAR features and priority scheduling for pilot studies.
 
 ## 6. Confidentiality
 
-Both parties will keep any non-public information shared under this Letter confidential and use it only for this collaboration. A separate NDA may be signed if needed.
+Each Party shall keep confidential any non-public information received from the other Party under this Letter, and shall use it solely for the purposes of this collaboration. The Parties may enter into a separate non-disclosure agreement where required.
 
 ## 7. Intellectual property
 
-Each party keeps full ownership of its own intellectual property. Nothing in this Letter transfers or licenses any intellectual property.
+Each Party retains all rights, title and interest in its own intellectual property. Nothing in this Letter transfers, assigns or licenses any intellectual property from one Party to the other.
 
-## 8. Fees
+## 8. Costs and fees
 
-No fees are payable under this Letter. Any paid work will be agreed in a separate written contract.
+No fees are payable under this Letter, and each Party bears its own costs. Any paid engagement will be set out in a separate written agreement.
 
-## 9. Non-binding nature
+## 9. Non-binding effect
 
-This is a non-binding letter of intent, except Section 6 (Confidentiality), which is binding. Either party may end this Letter at any time by written notice, including by email.
+This Letter is a statement of intent and does not create legally binding obligations, except for Section 6 (Confidentiality), which is binding on both Parties. Either Party may terminate this Letter at any time by written notice to the other Party, including by email.
 
 ## 10. Term
 
-This Letter lasts 12 months from the date of signing, unless it is replaced earlier by a definitive agreement.
+This Letter takes effect on the date of signing and remains in effect for twelve (12) months, unless terminated earlier or superseded by a definitive agreement between the Parties.
 
 ## 11. Electronic signature
 
-Both parties agree that this Letter may be signed electronically, and that an electronic signature has the same effect as a handwritten one.
+The Parties agree that this Letter may be executed electronically, and that an electronic signature has the same validity and effect as a handwritten signature.
 
 ## 12. Signatures
 
