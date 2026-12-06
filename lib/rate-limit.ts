@@ -1,9 +1,8 @@
-import { supabaseAdmin } from "./supabase-admin";
+import { sql } from "./db";
 
-export type RateLimitKind = "sign" | "download";
+export type RateLimitKind = "sign" | "download" | "admin_login";
 
-const LIMITS: Record<RateLimitKind, number> = { sign: 5, download: 10 };
-const WINDOW_MS = 60 * 60 * 1000;
+const LIMITS: Record<RateLimitKind, number> = { sign: 5, download: 10, admin_login: 10 };
 
 /**
  * Database-backed limiter (works across serverless instances):
@@ -11,20 +10,11 @@ const WINDOW_MS = 60 * 60 * 1000;
  * Returns true if the request may proceed, and records it.
  */
 export async function takeRateLimit(kind: RateLimitKind, ipHash: string): Promise<boolean> {
-  const db = supabaseAdmin();
-  const since = new Date(Date.now() - WINDOW_MS).toISOString();
-
-  const { count, error } = await db
-    .from("rate_limit_events")
-    .select("id", { count: "exact", head: true })
-    .eq("kind", kind)
-    .eq("ip_hash", ipHash)
-    .gte("created_at", since);
-
-  if (error) throw new Error(`rate limit lookup failed: ${error.message}`);
-  if ((count ?? 0) >= LIMITS[kind]) return false;
-
-  const { error: insertError } = await db.from("rate_limit_events").insert({ kind, ip_hash: ipHash });
-  if (insertError) throw new Error(`rate limit insert failed: ${insertError.message}`);
+  const db = sql();
+  const [{ count }] = await db<{ count: number }[]>`
+    select count(*)::int as count from public.rate_limit_events
+    where kind = ${kind} and ip_hash = ${ipHash} and created_at > now() - interval '1 hour'`;
+  if (count >= LIMITS[kind]) return false;
+  await db`insert into public.rate_limit_events (kind, ip_hash) values (${kind}, ${ipHash})`;
   return true;
 }

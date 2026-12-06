@@ -6,12 +6,14 @@
 
 A tiny, mobile-first website where a prospective MOMAR partner can **read and sign a one-page Partner Collaboration Letter of Intent (LOI)** in about two minutes, with **no login**.
 
-The partner only has to:
+It is **one short page**. The partner:
 
-1. **Fill in** their name, role, company, country and partnership type (email is optional).
-2. **Read** the letter with their details already filled in.
-3. **Tick two boxes and press "Sign agreement".** Their typed name is the default signature. They can draw one instead.
-4. **Download** the signed PDF and get a public verify link.
+1. **Fills in** their name, role, company, country and partnership type (email is optional).
+2. **Checks** the letter right below, which updates live with their details.
+3. **Ticks two boxes and presses "Sign & submit".** Their typed name is the default signature. They can draw one instead.
+4. **Sees a preview of the signed PDF**, downloads it, and gets a public verify link.
+
+MOMAR sees every agreement in an **admin dashboard** at `/admin` (email and password login). From there the team can search, view, download one PDF, or download selected or all PDFs **merged into one file**, and export a CSV.
 
 Everything is stored securely by MOMAR with their name, details, signature and a tamper-evident hash. The letter is already countersigned by MOMAR with the founder's fixed signature, **"Durga Prashad"** (Pakala Durga Prashad Reddy, Founder), which is the same on every agreement.
 
@@ -34,14 +36,14 @@ MOMAR Exploration Technologies builds a mission-planning and physics-simulation 
 - **Trustworthy.** A unique agreement code, a SHA-256 hash of the PDF, an audit trail, and a public verification page.
 - **Private by default.** The database and files are private. The browser never talks to Supabase directly. We never store raw IP addresses. The public verify page never shows names or emails.
 
-## The flow
+## The page
 
-| Step | Screen | Rules |
-|---|---|---|
-| 1 Details | Form | All fields required except email. Errors under each field. Data autosaves to the device. |
-| 2 Review | The letter as a "paper" document, with the agreement code and date | The server issues the code. "Continue" unlocks only after scrolling to the end. |
-| 3 Sign | Type name (default) or draw, two consent boxes, Turnstile, "Sign agreement" | If saving fails, data is kept and a Retry button appears. |
-| 4 Done | Code, "Download signed PDF", verify link | The download link works for 30 minutes. Later downloads need the email they entered. |
+| Part | What it does |
+|---|---|
+| 1 Your details | All fields required except email. Errors under each field. Autosaves on the device. |
+| 2 Check the letter | The full letter in a scrollable "paper" view, filled in live. |
+| 3 Sign | Type name (default) or draw, two consent boxes, optional Turnstile, then **Sign & submit**. |
+| After submit | Success message, agreement code, **PDF preview**, Download, verify link. If saving fails, data is kept and a Retry button appears. |
 
 ## The agreement
 
@@ -58,9 +60,9 @@ The SHA-256 of the **PDF file** is stored in the database and shown on the verif
 
 ## Tech
 
-Next.js (App Router, TypeScript, Tailwind) on Vercel · Supabase Postgres and a private Storage bucket · `signature_pad` · `pdf-lib` · Cloudflare Turnstile · zod.
+Next.js (App Router, TypeScript, Tailwind) on Vercel (Sydney region) · Supabase Postgres, where the PDFs themselves are stored in the `agreements` table · `signature_pad` · `pdf-lib` · optional Cloudflare Turnstile · zod.
 
-- All reads and writes go through server routes with the service role key. RLS is on, with no policies.
+- All reads and writes go through server routes over a direct Postgres connection (`DATABASE_URL`). RLS is on, with no policies, so the public Data API exposes nothing.
 - Rate limit: 5 signatures per hashed IP per hour (stored in the database, so it works on serverless).
 - `ip_hash = SHA-256(APP_SECRET + IP)`.
 
@@ -70,4 +72,4 @@ Background `#0A0F1C`, panels `#121A2C`, accent orange `#E8834F`, links `#6FA8F0`
 
 ## Out of scope (for now)
 
-Emailing the PDF automatically (add Resend later), an admin dashboard (use the Supabase table editor), multiple templates, multiple languages, revoking from the UI (set `status = 'revoked'` in SQL).
+Emailing the PDF automatically (add Resend later), multiple templates, multiple languages, revoking from the UI (set `status = 'revoked'` in SQL).

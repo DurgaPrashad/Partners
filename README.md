@@ -1,128 +1,94 @@
 # Partners: MOMAR partner agreements
 
-**partner.momar.si** is where partners sign the *MOMAR Exploration Technologies – Partner Collaboration Letter of Intent* online. There is no login. They fill in their details, read the letter, tick two boxes and sign. They get a signed PDF and a public verification link.
+**partner.momar.si** is where partners sign the *MOMAR Exploration Technologies – Partner Collaboration Letter of Intent* online, with no login. It is one short page: fill in your details, check the letter, sign, and submit. The partner then sees a preview of the signed PDF and can download it. Every agreement, including the PDF, is saved in Supabase. The MOMAR team sees everything in an admin dashboard at **/admin**.
 
 See [PROMPT.md](PROMPT.md) for the product brief.
 
 ```
-/                    4-step signing flow (Details → Review → Sign → Done)
-/verify              type a code
-/verify/{code}       "Valid agreement" + PDF hash, or "Not found"
-POST /api/agreement-code   issue a unique code for the Review step
-POST /api/sign             Turnstile → zod → rate limit → PDF → hash → upload → insert
-GET  /api/verify/{code}    public, non-sensitive fields only
-GET  /api/download/{code}?token=…   right after signing (30 min)
-POST /api/download/{code} {email}   later downloads (email must match)
+/                      one-page form → sign & submit → PDF preview + download
+/verify, /verify/{code} public check: "Valid agreement" + PDF hash, or "Not found"
+/admin                 dashboard (login): search, view, download one PDF,
+                       download selected/all as ONE merged PDF, export CSV
+
+POST /api/sign                 validate → rate limit → (Turnstile) → PDF → save in Postgres
+GET  /api/pdf/{code}?token=…   view/download a PDF (signer token or admin session)
+POST /api/pdf/{code} {email}   re-download later with the signer's email
+GET  /api/verify/{code}        public, non-sensitive fields only
+GET  /api/admin/merged?all=1 | ?codes=A,B    merged PDF (admin)
+GET  /api/admin/export         CSV (admin)
 ```
 
-Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase (Postgres + private Storage) · pdf-lib · signature_pad · Cloudflare Turnstile · zod.
+Stack: Next.js 16 (App Router) · TypeScript · Tailwind 4 · Supabase Postgres (via the `postgres` driver) · pdf-lib · signature_pad · zod · optional Cloudflare Turnstile.
 
 ---
 
-## 1. Create the Supabase project
+## 1. Supabase
 
-1. Create a project at [supabase.com](https://supabase.com) (choose an EU region if most partners are in Europe).
-2. **Project Settings → API Keys** has two keys you need:
-   - the **Publishable** key (`sb_publishable_…`), which goes in `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - a **Secret** key (`sb_secret_…`, or the legacy `service_role` JWT), which goes in `SUPABASE_SERVICE_ROLE_KEY`. **Server only. Never commit it.**
+1. Create a Supabase project (the current one is `rxkkxpootuxpzblmhuqi`, in the Sydney / ap-southeast-2 region).
+2. Run both migrations, in **SQL Editor → Run** or with `psql -f`:
+   - [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql): the `agreements` and `rate_limit_events` tables. RLS is on with **no policies**, so the public Data API can't read anything.
+   - [`supabase/migrations/002_db_storage_admin.sql`](supabase/migrations/002_db_storage_admin.sql): stores the signed PDF and signature inside the `agreements` row (`pdf_data`, `signature_png`), and adds idempotent submissions and admin login rate limiting.
+3. Copy the **Transaction pooler** connection string from **Connect → Transaction pooler** (port 6543). URL-encode the password (`@` becomes `%40`). This is `DATABASE_URL`.
 
-## 2. Run the migration (creates tables and the private bucket)
+No Supabase API keys are needed. The server connects to Postgres directly, and the browser never talks to Supabase.
 
-Either paste [`supabase/migrations/001_init.sql`](supabase/migrations/001_init.sql) into **SQL Editor → Run**, or:
+## 2. Environment variables
 
-```bash
-psql "postgresql://postgres:<PASSWORD>@db.<PROJECT>.supabase.co:5432/postgres?sslmode=require" \
-  -f supabase/migrations/001_init.sql
-```
+| Variable | Notes |
+|---|---|
+| `DATABASE_URL` | Supabase transaction-pooler URL. **Server only.** |
+| `NEXT_PUBLIC_SUPABASE_URL` | Informational. |
+| `ADMIN_EMAIL` | The email for the `/admin` login. |
+| `ADMIN_PASSWORD` | The password for the `/admin` login. Change it here (in Vercel) whenever you like. |
+| `APP_SECRET` | `openssl rand -base64 48`. Signs PDF links and admin sessions, and salts IP hashes. Changing it logs the admin out and expires PDF links. |
+| `NEXT_PUBLIC_APP_URL` | `https://partner.momar.si`, printed in PDFs and verify links. |
+| `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Set **both** to turn on the Cloudflare bot check. Without them, signing is protected by the rate limit (5 per IP per hour) and a hidden honeypot field. |
 
-(URL-encode special characters in the password, for example `@` becomes `%40`.)
+Copy `.env.example` to `.env.local` for local development.
 
-The migration creates:
-
-- `agreements`: one row per signed letter (unique `code`, rendered text, hashes, salted IP hash, …)
-- `rate_limit_events`: used for "max 5 signatures per IP per hour"
-- **RLS enabled on both, with no policies.** The anon and authenticated roles can't read or write anything.
-- Storage bucket **`agreements`** (private, PDF/PNG only, 10 MB). Storage RLS is on, with no policies.
-
-## 3. Create the bucket (only if you skipped the SQL above)
-
-The migration already creates it. To create it by hand: **Storage → New bucket → `agreements` → Public: OFF**. Add no policies.
-
-## 4. Environment variables
-
-```bash
-cp .env.example .env.local
-```
-
-| Variable | Where it's used | Notes |
-|---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | server | `https://<project>.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | not used yet | the browser never calls Supabase |
-| `SUPABASE_SERVICE_ROLE_KEY` | server only | secret key, bypasses RLS |
-| `TURNSTILE_SITE_KEY` | rendered into the page | Cloudflare → Turnstile → add site `partner.momar.si` |
-| `TURNSTILE_SECRET_KEY` | server only | |
-| `APP_SECRET` | server only | `openssl rand -base64 48`. Salts IP hashes and signs short-lived tokens. **Don't change it after launch**, or old IP hashes stop matching. |
-| `NEXT_PUBLIC_APP_URL` | links and PDF | `https://partner.momar.si` |
-
-For local development, `.env.example` already contains Cloudflare's official **test** Turnstile keys, which always pass. If you remove the Turnstile keys, the check is skipped in development and **fails closed in production**.
-
-## 5. Run locally
+## 3. Run locally
 
 ```bash
 npm install
-npm run dev            # http://localhost:3000
-npm run seed           # creates "Demo Partner, Head of Mission Planning, Example Lunar Co" and prints its /verify link
+npm run dev            # http://localhost:3000   (admin: /admin)
+npm run seed           # adds "Demo Partner, Head of Mission Planning, Example Lunar Co"
 npm run preview:pdf    # writes ./preview.pdf without touching the database
 npm run build          # type-check + production build
 ```
 
-The demo agreement's email is `demo@example.com`. Use it on the verify page to test "Download your copy".
+## 4. Deploy on Vercel
 
-## 6. Deploy to Vercel
+The Vercel project **partners** (team *hostline's projects*) is connected to `github.com/DurgaPrashad/Partners`. Every push to `main` deploys to production.
 
-1. Push this repo to GitHub (already at `DurgaPrashad/Partners`).
-2. [vercel.com/new](https://vercel.com/new) → import the repo. The framework is detected as Next.js.
-3. Add every variable from step 4 under **Settings → Environment Variables**, for Production and Preview. Use the **real** Turnstile keys in Production.
-4. Deploy.
+- The environment variables from step 2 are set under **Settings → Environment Variables**.
+- `vercel.json` pins the functions to **syd1** (Sydney), next to the database, so saving is fast.
+- Manual deploy: `vercel --prod`.
 
-## 7. Point partner.momar.si to Vercel
+## 5. Point partner.momar.si to Vercel
 
-1. Vercel → Project → **Settings → Domains** → add `partner.momar.si`.
-2. At your DNS provider for `momar.si`, add:
+The domain is added to the Vercel project. At the DNS provider for `momar.si`, add:
 
-   | Type | Name | Value |
-   |---|---|---|
-   | CNAME | `partner` | `cname.vercel-dns.com` |
+| Type | Name | Value |
+|---|---|---|
+| CNAME | `partner` | `cname.vercel-dns.com` |
 
-   (If Vercel shows a different target for your project, use that one.)
-3. Wait for the green check. HTTPS is issued automatically.
-4. In Cloudflare Turnstile, make sure `partner.momar.si` is in the widget's hostname list.
+Vercel issues HTTPS automatically once DNS resolves. If you turn on Turnstile, add `partner.momar.si` to the widget's hostnames.
 
 ---
 
 ## How it works
 
-**Agreement template.** [`lib/agreement.ts`](lib/agreement.ts) holds the letter with `TEMPLATE_VERSION = "1.0"`. When you change the wording, bump the version. Every row stores the exact `rendered_text` and `template_version` that was signed.
+- **Template:** [`lib/agreement.ts`](lib/agreement.ts), `TEMPLATE_VERSION = "1.0"`. Bump the version when the wording changes. Each row stores the exact text that was signed.
+- **Signatures:** MOMAR's countersignature is always **"Durga Prashad"** in the Great Vibes script font. To use a scan instead, drop a transparent PNG at `assets/founder-signature.png`. Partners type their name (the default) or draw.
+- **Agreement code:** `MOMAR-PA-YYYY-XXXXXX` (no 0/O/1/I), generated on the server and unique in the database.
+- **Hashes:** `document_sha256` (of the PDF file) is shown on `/verify/{code}`, which can also check a local PDF in the browser. `content_sha256` is printed in the PDF's audit trail.
+- **Retries are safe:** the browser sends a random `submissionId`, so if the connection drops and the partner presses Retry, they get the same agreement, not a duplicate. Form data autosaves on the device.
+- **Privacy:** raw IPs are never stored (`ip_hash = SHA-256(APP_SECRET + IP)`). The verify page never shows names, emails or IP hashes. PDFs are served only with a signed link (the signer, for 2 hours, or later via their email) or an admin session.
+- **Admin:** `/admin` is guarded by `proxy.ts`, and each admin API checks the session cookie again (HMAC-signed, HttpOnly, 12 hours). Logins are limited to 10 per IP per hour.
 
-**Signatures.**
-- MOMAR's countersignature is always **"Durga Prashad"** in the Great Vibes script font (vector in the PDF, identical on every agreement). To use a scanned signature instead, drop a transparent PNG at `assets/founder-signature.png`; the PDF builder uses it automatically.
-- Partners sign with their **typed name** (default, rendered in the same script font) or **draw** with a finger or mouse. Drawn signatures are stored as PNGs in the private bucket.
-
-**Hashes.**
-- `document_sha256`: SHA-256 of the signed PDF file. Shown on `/verify/{code}`. The page can also hash a local PDF in the browser to prove it's unchanged.
-- `content_sha256`: SHA-256 of code + template version + rendered text + signature + time. Printed inside the PDF's audit trail, because a PDF can't contain its own file hash.
-
-**Privacy.** No raw IPs (`ip_hash = SHA-256(APP_SECRET + IP)`). The public verify API never returns names, emails or IP hashes. The PDF is downloadable only via a 10-minute signed URL, either right after signing (HMAC token) or later with the matching email.
-
-**Offline-safe.** Form data autosaves to `localStorage`. If signing fails (offline or a server error), everything stays on screen with a **Retry** button. Retrying the same code is idempotent.
-
-**Rate limits.** 5 signing attempts and 10 email-download attempts per hashed IP per hour, stored in Postgres so it works across serverless instances.
-
-## Managing agreements
-
-Use the Supabase **Table Editor → agreements**. To revoke one, set `status = 'revoked'`; the verify page then shows "Agreement revoked". PDFs are in **Storage → agreements → {year}/{code}/**.
+To revoke an agreement, set `status = 'revoked'` in the Supabase Table Editor; the verify page then shows "Agreement revoked".
 
 ## Known limits
 
-- PDF body text uses Helvetica (Latin-1). Characters outside it (for example Devanagari or CJK) print as `?`. Partners with non-Latin names should use **Draw**.
-- The email is collected but not sent yet. Add Resend or Postmark in `app/api/sign/route.ts` to email the copy.
+- PDF body text uses Helvetica (Latin-1). Characters outside it (Devanagari, CJK) print as `?`, so those partners should use **Draw**.
+- The email is collected (for re-download) but not sent automatically yet. Add Resend in `app/api/sign/route.ts`.

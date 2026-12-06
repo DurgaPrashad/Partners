@@ -1,6 +1,5 @@
 import { z } from "zod";
 import { PARTNERSHIP_TYPES } from "./agreement";
-import { CODE_PATTERN } from "./code";
 
 const text = (label: string, max: number) =>
   z
@@ -45,13 +44,14 @@ export const signatureSchema = z.discriminatedUnion("method", [
 export type SignatureInput = z.infer<typeof signatureSchema>;
 
 export const signRequestSchema = z.object({
+  submissionId: z.uuid({ error: "Invalid submission" }),
   details: detailsSchema,
-  code: z.string().regex(CODE_PATTERN, { error: "Invalid agreement code" }),
-  codeToken: z.string().min(10),
   signature: signatureSchema,
   consentRead: z.literal(true, { error: "Please confirm you have read the letter" }),
   consentElectronic: z.literal(true, { error: "Please agree to sign electronically" }),
   turnstileToken: z.string().max(4096).default(""),
+  /** Honeypot: real people never fill this hidden field. */
+  website: z.string().max(200).optional(),
 });
 
 export type SignRequest = z.input<typeof signRequestSchema>;

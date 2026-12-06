@@ -76,7 +76,7 @@ export function AgreementView({ renderedText, partner, date, partnerSignature }:
               // eslint-disable-next-line @next/next/no-img-element
               <img src={partnerSignature.dataUrl} alt="Your drawn signature" className="h-14 w-auto max-w-full" />
             ) : (
-              <span className="text-[12px] text-[#9AA3B5] italic">You sign in the next step</span>
+              <span className="text-[12px] text-[#9AA3B5] italic">Your signature appears here</span>
             )}
           </SignatureCard>
         </div>

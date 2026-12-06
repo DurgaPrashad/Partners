@@ -104,7 +104,7 @@ export function EmailDownload({ code }: { code: string }) {
         setBusy(true);
         setMessage(null);
         try {
-          const res = await fetch(`/api/download/${encodeURIComponent(code)}`, {
+          const res = await fetch(`/api/pdf/${encodeURIComponent(code)}`, {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ email }),

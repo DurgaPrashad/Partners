@@ -3,18 +3,17 @@
  *
  *   npm run seed
  *
- * Uses the same code path as /api/sign (PDF, hashes, private upload, insert).
+ * Uses the same code path as /api/sign (PDF, hashes, stored in Supabase Postgres).
  * Run it again and it creates another demo agreement with a new code.
  */
-import { generateAgreementCode } from "../lib/code";
+import { randomUUID } from "node:crypto";
 import { hashIp } from "../lib/crypto";
 import { verifyUrl } from "../lib/env";
 import { createSignedAgreement } from "../lib/sign-service";
 
 async function main() {
-  const code = generateAgreementCode();
   const created = await createSignedAgreement({
-    code,
+    submissionId: randomUUID(),
     details: {
       partner_name: "Demo Partner",
       partner_role: "Head of Mission Planning",

@@ -1,16 +1,15 @@
 import { Footer, Header } from "@/components/Header";
-import { SignFlow } from "@/components/SignFlow";
+import { SignForm } from "@/components/SignForm";
 
 export default function Home() {
-  // Public by nature (it is embedded in the page), read on the server so it can
-  // stay a non-NEXT_PUBLIC variable as specified.
-  const siteKey = process.env.TURNSTILE_SITE_KEY ?? "";
+  // Turnstile turns on only when both keys are configured.
+  const siteKey = process.env.TURNSTILE_SITE_KEY && process.env.TURNSTILE_SECRET_KEY ? process.env.TURNSTILE_SITE_KEY : "";
 
   return (
     <>
       <Header />
-      <main className="flex flex-1 flex-col">
-        <SignFlow siteKey={siteKey} />
+      <main className="flex flex-1 flex-col pt-4">
+        <SignForm siteKey={siteKey} />
       </main>
       <Footer />
     </>

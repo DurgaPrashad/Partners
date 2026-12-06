@@ -1,10 +1,10 @@
-import { checkToken, clientIp, hashIp, issueToken } from "@/lib/crypto";
+import { clientIp, hashIp, issueToken } from "@/lib/crypto";
 import { takeRateLimit } from "@/lib/rate-limit";
-import { AgreementConflictError, createSignedAgreement, signedPdfUrl } from "@/lib/sign-service";
+import { createSignedAgreement } from "@/lib/sign-service";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { signRequestSchema } from "@/lib/validation";
 
-const DOWNLOAD_TOKEN_TTL = 30 * 60;
+const PDF_TOKEN_TTL = 2 * 60 * 60; // the signer can view/download for 2 hours
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -25,10 +25,7 @@ export async function POST(request: Request) {
     return json({ error: "invalid_input", message: first?.message, path: first?.path }, 400);
   }
   const input = parsed.data;
-
-  if (!checkToken(input.codeToken, "code", input.code)) {
-    return json({ error: "code_expired", message: "Your session expired. Please review the letter again." }, 400);
-  }
+  if (input.website) return json({ error: "invalid_input", message: "Please try again." }, 400); // honeypot
 
   try {
     const ipHash = hashIp(ip);
@@ -36,29 +33,27 @@ export async function POST(request: Request) {
     if (!(await takeRateLimit("sign", ipHash))) {
       return json({ error: "rate_limited", message: "Too many attempts. Try again in an hour." }, 429);
     }
-
     if (!(await verifyTurnstile(input.turnstileToken, ip))) {
       return json({ error: "bot_check_failed", message: "Security check failed. Please try again." }, 403);
     }
 
     const created = await createSignedAgreement({
-      code: input.code,
+      submissionId: input.submissionId,
       details: input.details,
       signature: input.signature,
       userAgent: request.headers.get("user-agent") ?? "",
       ipHash,
     });
 
-    const downloadUrl = await signedPdfUrl(created.pdfPath, created.code, 600);
+    const token = issueToken("pdf", created.code, PDF_TOKEN_TTL);
+    const base = `/api/pdf/${created.code}?token=${encodeURIComponent(token)}`;
     return json({
       code: created.code,
-      downloadUrl,
-      downloadToken: issueToken("download", created.code, DOWNLOAD_TOKEN_TTL),
+      documentSha256: created.documentSha256,
+      previewUrl: base,
+      downloadUrl: `${base}&download=1`,
     });
   } catch (err) {
-    if (err instanceof AgreementConflictError) {
-      return json({ error: "code_conflict", message: err.message }, 409);
-    }
     console.error("[sign]", err);
     return json({ error: "server_error", message: "We couldn't save your signature. Please try again." }, 500);
   }
