@@ -6,7 +6,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 const greatVibes = Great_Vibes({ variable: "--font-great-vibes", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://partner.momar.si"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://partners.momar.si"),
   title: "Partner Agreement · MOMAR Exploration Technologies",
   description: "Sign the MOMAR Partner Collaboration Letter of Intent online. No account needed.",
   robots: { index: false, follow: false },

@@ -1,6 +1,6 @@
 # Partners: MOMAR partner agreements
 
-**partner.momar.si** is where partners sign the *MOMAR Exploration Technologies – Partner Collaboration Letter of Intent* online, with no login. It is one short page: fill in your details, check the letter, sign, and submit. The partner then sees a preview of the signed PDF and can download it. Every agreement, including the PDF, is saved in Supabase. The MOMAR team sees everything in an admin dashboard at **/admin**.
+**partners.momar.si** is where partners sign the *MOMAR Exploration Technologies – Partner Collaboration Letter of Intent* online, with no login. It is one short page: fill in your details, check the letter, sign, and submit. The partner then sees a preview of the signed PDF and can download it. Every agreement, including the PDF, is saved in Supabase. The MOMAR team sees everything in an admin dashboard at **/admin**.
 
 See [PROMPT.md](PROMPT.md) for the product brief.
 
@@ -41,7 +41,7 @@ No Supabase API keys are needed. The server connects to Postgres directly, and t
 | `ADMIN_EMAIL` | The email for the `/admin` login. |
 | `ADMIN_PASSWORD` | The password for the `/admin` login. Change it here (in Vercel) whenever you like. |
 | `APP_SECRET` | `openssl rand -base64 48`. Signs PDF links and admin sessions, and salts IP hashes. Changing it logs the admin out and expires PDF links. |
-| `NEXT_PUBLIC_APP_URL` | `https://partner.momar.si`, printed in PDFs and verify links. |
+| `NEXT_PUBLIC_APP_URL` | `https://partners.momar.si`, printed in PDFs and verify links. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Optional. Set **both** to turn on the Cloudflare bot check. Without them, signing is protected by the rate limit (5 per IP per hour) and a hidden honeypot field. |
 
 Copy `.env.example` to `.env.local` for local development.
@@ -64,7 +64,7 @@ The Vercel project **partners** (team *hostline's projects*) is connected to `gi
 - `vercel.json` pins the functions to **syd1** (Sydney), next to the database, so saving is fast.
 - Manual deploy: `vercel --prod`.
 
-## 5. Point partner.momar.si to Vercel
+## 5. Point partners.momar.si to Vercel
 
 The domain is added to the Vercel project. At the DNS provider for `momar.si`, add:
 
@@ -72,7 +72,7 @@ The domain is added to the Vercel project. At the DNS provider for `momar.si`, a
 |---|---|---|
 | CNAME | `partner` | `cname.vercel-dns.com` |
 
-Vercel issues HTTPS automatically once DNS resolves. If you turn on Turnstile, add `partner.momar.si` to the widget's hostnames.
+Vercel issues HTTPS automatically once DNS resolves. If you turn on Turnstile, add `partners.momar.si` to the widget's hostnames.
 
 ---
 

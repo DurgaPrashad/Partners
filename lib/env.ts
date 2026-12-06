@@ -1,9 +1,9 @@
-export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://partner.momar.si").replace(
+export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://partners.momar.si").replace(
   /\/+$/,
   "",
 );
 
-/** "partner.momar.si" — used in printed text such as the PDF footer. */
+/** "partners.momar.si" — used in printed text such as the PDF footer. */
 export const APP_HOST = APP_URL.replace(/^https?:\/\//, "");
 
 export function verifyUrl(code: string): string {

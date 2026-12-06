@@ -25,12 +25,12 @@ export function AgreementView({ renderedText, partner, date, partnerSignature }:
         </p>
       </div>
 
-      <div className="space-y-3 px-5 py-6 text-[15px] leading-relaxed sm:px-8">
+      <div className="space-y-2.5 px-5 py-5 text-[13px] leading-relaxed sm:px-7">
         {body.map((b, i) => {
           switch (b.kind) {
             case "title":
               return (
-                <h2 key={i} className="text-[19px] leading-snug font-bold text-[#141B2B]">
+                <h2 key={i} className="text-[16px] leading-snug font-bold text-[#141B2B]">
                   {b.text}
                 </h2>
               );
@@ -42,7 +42,7 @@ export function AgreementView({ renderedText, partner, date, partnerSignature }:
               );
             case "heading":
               return (
-                <h3 key={i} className="pt-2 text-[15px] font-bold text-[#141B2B]">
+                <h3 key={i} className="pt-1.5 text-[13.5px] font-bold text-[#141B2B]">
                   {b.text}
                 </h3>
               );
@@ -58,7 +58,7 @@ export function AgreementView({ renderedText, partner, date, partnerSignature }:
           }
         })}
 
-        <h3 className="pt-2 text-[15px] font-bold text-[#141B2B]">12. Signatures</h3>
+        <h3 className="pt-1.5 text-[13.5px] font-bold text-[#141B2B]">12. Signatures</h3>
         <div className="grid gap-3 sm:grid-cols-2">
           <SignatureCard
             label={`For ${MOMAR_SIGNATORY.company}`}

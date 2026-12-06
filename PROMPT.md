@@ -1,6 +1,6 @@
 # MOMAR Partner Agreements — product brief
 
-> The working spec for **partner.momar.si**. Hand this file to any developer (or AI agent) who works on this repo.
+> The working spec for **partners.momar.si**. Hand this file to any developer (or AI agent) who works on this repo.
 
 ## What we are building
 
@@ -23,7 +23,7 @@ Everything is stored securely by MOMAR with their name, details, signature and a
 |---|---|
 | **Partner** (space agency staff, lunar/Mars startup, university lab, advisor) | Sign quickly on a phone, get a proper PDF, and trust that it's official. |
 | **MOMAR (founder)** | A clean list of signed partners for pitch decks and grant applications, each with proof. |
-| **Third parties** (investors, accelerators, grant reviewers) | Check that a partner letter MOMAR shows them is real: `partner.momar.si/verify/{code}`. |
+| **Third parties** (investors, accelerators, grant reviewers) | Check that a partner letter MOMAR shows them is real: `partners.momar.si/verify/{code}`. |
 
 ## About MOMAR (used in the letter)
 
@@ -54,7 +54,7 @@ MOMAR Exploration Technologies builds a mission-planning and physics-simulation 
 
 ## The signed PDF
 
-A4, MOMAR navy header with logo, the full letter, both signatures side by side (MOMAR: "Durga Prashad" in script; partner: typed or drawn), and a final **audit trail**: code, template version, signer, role, company, time in UTC and IST, signature method, content SHA-256, user agent, verify link. Every page has a footer with the code, version and "Verify at partner.momar.si/verify/{code}".
+A4, MOMAR navy header with logo, the full letter, both signatures side by side (MOMAR: "Durga Prashad" in script; partner: typed or drawn), and a final **audit trail**: code, template version, signer, role, company, time in UTC and IST, signature method, content SHA-256, user agent, verify link. Every page has a footer with the code, version and "Verify at partners.momar.si/verify/{code}".
 
 The SHA-256 of the **PDF file** is stored in the database and shown on the verify page. The verify page can also check a local PDF in the browser.
 

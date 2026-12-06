@@ -53,7 +53,7 @@ export function AdminDashboard({ rows }: { rows: AdminAgreement[] }) {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[26px] font-bold tracking-tight">Partner agreements</h1>
-          <p className="mt-1 text-[14px] text-muted">Every Letter of Intent signed at partner.momar.si, stored in Supabase.</p>
+          <p className="mt-1 text-[14px] text-muted">Every Letter of Intent signed at partners.momar.si, stored in Supabase.</p>
         </div>
         <form method="post" action="/api/admin/logout">
           <button className="min-h-10 rounded-lg border border-line px-3 text-[13px] font-semibold hover:bg-panel">Sign out</button>

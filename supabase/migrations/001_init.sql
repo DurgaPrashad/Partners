@@ -34,7 +34,7 @@ create table if not exists public.agreements (
 create index if not exists agreements_signed_at_idx on public.agreements (signed_at desc);
 
 comment on table public.agreements is
-  'Partner Collaboration Letters of Intent signed at partner.momar.si. Server access only (service role).';
+  'Partner Collaboration Letters of Intent signed at partners.momar.si. Server access only (service role).';
 
 -- ---------------------------------------------------------------------------
 -- Rate limiting (5 signatures / 10 downloads per hashed IP per hour)
