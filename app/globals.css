@@ -1,0 +1,133 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-navy: #0a0f1c;
+  --color-panel: #121a2c;
+  --color-panel-2: #18223a;
+  --color-line: #24304a;
+  --color-accent: #e8834f;
+  --color-accent-strong: #f0955f;
+  --color-link: #6fa8f0;
+  --color-muted: #9aa5bb;
+  --color-ok: #4cc38a;
+  --color-danger: #ff7a7a;
+  --font-sans: var(--font-inter), Arial, Helvetica, sans-serif;
+  --font-signature: var(--font-great-vibes), "Brush Script MT", cursive;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #0a0f1c;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background:
+    radial-gradient(1200px 500px at 50% -200px, rgba(232, 131, 79, 0.1), transparent 70%),
+    radial-gradient(900px 400px at 100% 0, rgba(111, 168, 240, 0.07), transparent 70%),
+    #0a0f1c;
+  color: #fff;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid #6fa8f0;
+  outline-offset: 2px;
+}
+
+/* Inputs */
+.field {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  background: #0d1424;
+  padding: 0 14px;
+  font-size: 16px; /* prevents iOS zoom on focus */
+  color: #fff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.field::placeholder {
+  color: #5c6880;
+}
+.field:focus {
+  outline: none;
+  border-color: #6fa8f0;
+  box-shadow: 0 0 0 3px rgba(111, 168, 240, 0.2);
+}
+.field[aria-invalid="true"] {
+  border-color: #ff7a7a;
+}
+select.field {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1.5l5 5 5-5' stroke='%239AA5BB' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border-radius: 14px;
+  background: #e8834f;
+  color: #0a0f1c;
+  font-weight: 700;
+  font-size: 16px;
+  padding: 0 22px;
+  transition: background 0.15s, transform 0.05s, opacity 0.15s;
+}
+.btn-primary:hover:not(:disabled) {
+  background: #f0955f;
+}
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 54px;
+  border-radius: 14px;
+  border: 1px solid var(--color-line);
+  color: #fff;
+  font-weight: 600;
+  padding: 0 18px;
+  background: transparent;
+}
+.btn-ghost:hover {
+  background: #121a2c;
+}
+
+/* The agreement "paper" */
+.paper {
+  background: #fbfbfd;
+  color: #2b3445;
+  border-radius: 16px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes pop {
+  0% { transform: scale(0.6); opacity: 0; }
+  70% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.animate-pop {
+  animation: pop 0.45s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
