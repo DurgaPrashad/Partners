@@ -20,7 +20,7 @@ async function main() {
       partner_company: "Example Lunar Co",
       partner_country: "Slovenia",
       partner_email: "demo@example.com",
-      partnership_type: "Geospatial Data",
+      partnership_type: "Space Technology",
     },
     signature: { method: "typed", text: "Demo Partner" },
     userAgent: "seed-script",

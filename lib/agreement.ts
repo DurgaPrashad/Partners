@@ -34,34 +34,38 @@ export const FOCUS_AREAS = [
   "Robotics & Autonomous Navigation R&D",
 ] as const;
 
+/** Industries MOMAR partners with (the "Partnership type" dropdown). */
 export const PARTNERSHIP_TYPES = [
-  "Planning",
-  "Geospatial Data",
-  "Simulation",
-  "Navigation",
-  "Research",
-  "Evaluation",
-  "Pilot",
+  "Space Technology",
+  "Aerospace & Aviation",
+  "Defence & National Security",
+  "Robotics & Autonomous Systems",
+  "Geospatial & GIS Technology",
+  "Simulation & Digital Twin",
+  "Drones & UAV Technology",
+  "Research, Academia & Institutions",
 ] as const;
 
 export type PartnershipType = (typeof PARTNERSHIP_TYPES)[number];
 
 /** Completes the letter's sentence "In particular, the Parties intend to explore …" */
 export const PARTNERSHIP_SCOPE: Record<PartnershipType, string> = {
-  Planning:
-    "the application of MOMAR to the Partner's mission-planning needs, including landing-site analysis, surface traverse planning and operations concepts for lunar and Martian missions.",
-  "Geospatial Data":
-    "the integration of the Partner's geospatial, remote-sensing or planetary datasets into MOMAR's mission-planning workflows, including data formats, quality validation and licensing terms.",
-  Simulation:
-    "the use of MOMAR's physics-simulation environment to model, test and validate the Partner's rovers, robotic systems or mobility concepts on lunar and Martian terrain.",
-  Navigation:
-    "joint research and development in autonomous navigation, path planning, perception and hazard avoidance for planetary surface robots.",
-  Research:
-    "academic research collaboration, including joint studies, student and thesis projects, shared datasets and co-authored publications.",
-  Evaluation:
-    "a structured technical evaluation of the MOMAR platform against the Partner's requirements, with agreed test cases and documented findings.",
-  Pilot:
-    "a defined pilot project in which the Partner applies MOMAR to a real use case, with agreed objectives, timeline and success criteria.",
+  "Space Technology":
+    "lunar and Martian terrain datasets, landing-site assessment, rover mission planning, space robotics simulation and mission scenario modelling.",
+  "Aerospace & Aviation":
+    "physics-based simulation, digital twins, autonomous navigation research, terrain-aware robotics and engineering validation.",
+  "Defence & National Security":
+    "geospatial data analysis, terrain mapping, disaster-response simulation, autonomous inspection robotics, search-and-rescue mission planning and simulation-based training. This collaboration is limited to lawful, non-weapon applications and research.",
+  "Robotics & Autonomous Systems":
+    "GeoJSON route integration, autonomous path planning, robot movement simulation, obstacle-avoidance research and digital twin environments.",
+  "Geospatial & GIS Technology":
+    "geospatial data integration, DEM and terrain analysis, GeoJSON import and export, 3D terrain visualisation and spatial analytics.",
+  "Simulation & Digital Twin":
+    "physics-based simulation, environment modelling, scenario testing, simulation data exchange and model validation.",
+  "Drones & UAV Technology":
+    "3D terrain mapping, route planning, autonomous navigation, simulation environments, and survey and inspection workflows.",
+  "Research, Academia & Institutions":
+    "joint research, student projects, technical evaluation, simulation experiments and research publications.",
 };
 
 export const AGREEMENT_TEMPLATE = `# ${DOCUMENT_TITLE}
@@ -84,7 +88,7 @@ MOMAR develops a mission-planning and physics-simulation platform for lunar and 
 
 ## 3. Purpose
 
-The purpose of this Letter is to record the Parties' mutual intention to collaborate in the following area: {{partnership_type}}. In particular, the Parties intend to explore {{partnership_scope}}
+The purpose of this Letter is to record the Parties' mutual intention to collaborate in the following sector: {{partnership_type}}. In particular, the Parties intend to explore {{partnership_scope}}
 
 ## 4. Scope of collaboration
 
