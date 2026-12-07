@@ -1,5 +1,4 @@
 import postgres from "postgres";
-import { requireEnv } from "./env";
 
 /**
  * Server-only connection to Supabase Postgres.
@@ -12,7 +11,9 @@ const globalForDb = globalThis as unknown as { __momarSql?: postgres.Sql };
 
 export function sql(): postgres.Sql {
   if (typeof window !== "undefined") throw new Error("db must only be used on the server");
-  globalForDb.__momarSql ??= postgres(requireEnv("DATABASE_URL"), {
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!url) throw new Error("Missing environment variable DATABASE_URL");
+  globalForDb.__momarSql ??= postgres(url, {
     ssl: "require",
     prepare: false, // required for the transaction pooler
     max: 3,

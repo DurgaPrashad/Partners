@@ -39,8 +39,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
   const [typed, setTyped] = useState("");
   const [typedTouched, setTypedTouched] = useState(false);
   const [drawn, setDrawn] = useState<string | null>(null);
-  const [consentRead, setConsentRead] = useState(false);
-  const [consentElectronic, setConsentElectronic] = useState(false);
+  const [consent, setConsent] = useState(false);
   const [token, setToken] = useState("");
   const [resetKey, setResetKey] = useState(0);
   const [honeypot, setHoneypot] = useState("");
@@ -103,7 +102,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
     if (method === "typed" ? signatureName.trim().length < 2 : !drawn) {
       e.signature = method === "typed" ? "Type your name to sign" : "Please draw your signature";
     }
-    if (!consentRead || !consentElectronic) e.consent = "Please tick both boxes to sign";
+    if (!consent) e.consent = "Please tick the box to sign";
     return e;
   };
 
@@ -117,7 +116,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
     setErrors(e);
     if (Object.keys(e).length) {
       const first = Object.keys(e)[0];
-      const el = document.getElementById(first === "consent" ? "consent-read" : first === "signature" ? "signature-section" : first);
+      const el = document.getElementById(first === "consent" ? "consent" : first === "signature" ? "signature-section" : first);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });
       if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) el.focus({ preventScroll: true });
       return;
@@ -139,8 +138,9 @@ export function SignForm({ siteKey }: { siteKey: string }) {
           submissionId: id,
           details,
           signature: method === "typed" ? { method, text: signatureName.trim() } : { method, dataUrl: drawn },
-          consentRead,
-          consentElectronic,
+          // One checkbox covers both statements the server requires.
+          consentRead: consent,
+          consentElectronic: consent,
           turnstileToken: token,
           website: honeypot,
         }),
@@ -180,8 +180,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
     setTyped("");
     setTypedTouched(false);
     setDrawn(null);
-    setConsentRead(false);
-    setConsentElectronic(false);
+    setConsent(false);
     setSubmissionId(null);
     setErrors({});
     window.scrollTo({ top: 0 });
@@ -313,11 +312,9 @@ export function SignForm({ siteKey }: { siteKey: string }) {
         </div>
 
         <div className="mt-4 space-y-1 border-t border-line pt-3">
-          <Check id="consent-read" checked={consentRead} onChange={setConsentRead}>
-            I have read this Letter of Intent and agree to its terms.
-          </Check>
-          <Check id="consent-electronic" checked={consentElectronic} onChange={setConsentElectronic}>
-            I agree to sign electronically and that my electronic signature is my intended signature.
+          <Check id="consent" checked={consent} onChange={setConsent}>
+            I have read this Letter of Intent and agree to its terms, and I agree that my electronic signature is my
+            intended signature.
           </Check>
           {errors.consent && (
             <p role="alert" className="text-[13px] text-danger">

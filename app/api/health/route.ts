@@ -1,6 +1,6 @@
 import { sql } from "@/lib/db";
 
-const REQUIRED = ["DATABASE_URL", "APP_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD", "NEXT_PUBLIC_APP_URL"] as const;
+const REQUIRED = ["APP_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD", "NEXT_PUBLIC_APP_URL"] as const;
 
 /**
  * GET /api/health — deployment self-check.
@@ -8,9 +8,11 @@ const REQUIRED = ["DATABASE_URL", "APP_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD",
  * database is reachable. Safe to expose publicly.
  */
 export async function GET() {
-  const missing = REQUIRED.filter((k) => !process.env[k]);
+  const missing: string[] = REQUIRED.filter((k) => !process.env[k]);
+  const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (!dbUrl) missing.unshift("DATABASE_URL");
   let database: "ok" | "not_configured" | "error" = "not_configured";
-  if (process.env.DATABASE_URL) {
+  if (dbUrl) {
     try {
       await sql()`select 1 from public.agreements limit 1`;
       database = "ok";
