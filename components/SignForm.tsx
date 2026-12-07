@@ -221,7 +221,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
           <Field id="partnership_type" label="Partnership type" error={errors.partnership_type}>
             <select id="partnership_type" className="field" value={details.partnership_type} onChange={set("partnership_type")} {...aria("partnership_type", errors)}>
               <option value="" disabled>
-                Choose one…
+                Choose…
               </option>
               {PARTNERSHIP_TYPES.map((t) => (
                 <option key={t} value={t}>

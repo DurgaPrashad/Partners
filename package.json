@@ -9,7 +9,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "seed": "tsx --env-file=.env.local scripts/seed.ts",
-    "preview:pdf": "tsx scripts/preview-pdf.ts"
+    "preview:pdf": "tsx scripts/preview-pdf.ts",
+    "check:pdf": "tsx scripts/check-one-page.ts"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",

@@ -12,7 +12,7 @@
  *   anything else is a paragraph. Blank lines separate blocks.
  */
 
-export const TEMPLATE_VERSION = "1.1";
+export const TEMPLATE_VERSION = "1.2";
 
 export const DOCUMENT_TITLE =
   "MOMAR Exploration Technologies – Partner Collaboration Letter of Intent";
@@ -27,15 +27,42 @@ export const MOMAR_SIGNATORY = {
   signature: "Durga Prashad",
 } as const;
 
+/** MOMAR's three collaboration focus areas. */
+export const FOCUS_AREAS = [
+  "Mission Planning & Geospatial Data",
+  "Robotics Simulation",
+  "Robotics & Autonomous Navigation R&D",
+] as const;
+
 export const PARTNERSHIP_TYPES = [
-  "Pilot / design partner",
-  "Research collaboration",
-  "Data or technology partner",
-  "Advisor",
-  "Other",
+  "Planning",
+  "Geospatial Data",
+  "Simulation",
+  "Navigation",
+  "Research",
+  "Evaluation",
+  "Pilot",
 ] as const;
 
 export type PartnershipType = (typeof PARTNERSHIP_TYPES)[number];
+
+/** Completes the letter's sentence "In particular, the Parties intend to explore …" */
+export const PARTNERSHIP_SCOPE: Record<PartnershipType, string> = {
+  Planning:
+    "the application of MOMAR to the Partner's mission-planning needs, including landing-site analysis, surface traverse planning and operations concepts for lunar and Martian missions.",
+  "Geospatial Data":
+    "the integration of the Partner's geospatial, remote-sensing or planetary datasets into MOMAR's mission-planning workflows, including data formats, quality validation and licensing terms.",
+  Simulation:
+    "the use of MOMAR's physics-simulation environment to model, test and validate the Partner's rovers, robotic systems or mobility concepts on lunar and Martian terrain.",
+  Navigation:
+    "joint research and development in autonomous navigation, path planning, perception and hazard avoidance for planetary surface robots.",
+  Research:
+    "academic research collaboration, including joint studies, student and thesis projects, shared datasets and co-authored publications.",
+  Evaluation:
+    "a structured technical evaluation of the MOMAR platform against the Partner's requirements, with agreed test cases and documented findings.",
+  Pilot:
+    "a defined pilot project in which the Partner applies MOMAR to a real use case, with agreed objectives, timeline and success criteria.",
+};
 
 export const AGREEMENT_TEMPLATE = `# ${DOCUMENT_TITLE}
 
@@ -53,25 +80,23 @@ MOMAR and the Partner are each referred to as a "Party" and together as the "Par
 
 ## 2. Background
 
-MOMAR develops a mission-planning and physics-simulation platform for lunar and Martian surface operations. The platform supports landing-site analysis, rover traverse planning, physics-based simulation and SOZO, MOMAR's AI mission assistant.
+MOMAR develops a mission-planning and physics-simulation platform for lunar and Martian surface operations, supporting landing-site analysis, rover traverse planning, physics-based simulation and SOZO, MOMAR's AI mission assistant. MOMAR's partnership programme covers three focus areas: (a) ${FOCUS_AREAS[0]}; (b) ${FOCUS_AREAS[1]}; and (c) ${FOCUS_AREAS[2]}.
 
 ## 3. Purpose
 
-The purpose of this Letter is to record the Parties' mutual intention to explore a collaboration of the following type: {{partnership_type}}. The collaboration may include pilot studies, structured feedback on the platform, the exchange of data or technology, and joint research.
+The purpose of this Letter is to record the Parties' mutual intention to collaborate in the following area: {{partnership_type}}. In particular, the Parties intend to explore {{partnership_scope}}
 
 ## 4. Scope of collaboration
 
-Subject to mutual agreement, the Parties anticipate the following activities:
+Subject to mutual agreement, collaboration activities may include:
 
-- Structured product feedback sessions with the MOMAR team.
+- Technical workshops and structured feedback sessions with the MOMAR team.
 
-- A pilot landing-site assessment or rover traverse study.
+- Defined pilot studies, such as a landing-site assessment, rover traverse study or simulation campaign.
 
-- The sharing of non-confidential mission requirements and use cases.
+- The exchange of non-confidential requirements, datasets, models or tools.
 
-- The exchange of data, tools or technical expertise, where both Parties agree.
-
-- Joint publications or public announcements, subject to the prior written approval of both Parties.
+- Joint research, publications or public announcements, subject to the prior written approval of both Parties.
 
 ## 5. Partner benefits
 
@@ -119,8 +144,13 @@ export interface AgreementFields {
 
 /** Fill the template. Values are inserted as plain text (never interpreted). */
 export function renderAgreement(fields: AgreementFields): string {
+  const all: Record<string, string> = {
+    ...fields,
+    partnership_scope:
+      PARTNERSHIP_SCOPE[fields.partnership_type as PartnershipType] ?? "[the scope of the selected partnership].",
+  };
   return AGREEMENT_TEMPLATE.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
-    const value = fields[key as keyof AgreementFields];
+    const value = all[key];
     return typeof value === "string" ? value.trim() : match;
   });
 }

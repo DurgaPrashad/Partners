@@ -19,7 +19,7 @@ async function main() {
     partner_role: partner.role,
     partner_company: partner.company,
     partner_country: partner.country,
-    partnership_type: "Pilot / design partner",
+    partnership_type: "Geospatial Data",
     date,
     agreement_code: code,
   });
