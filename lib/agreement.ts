@@ -12,7 +12,7 @@
  *   anything else is a paragraph. Blank lines separate blocks.
  */
 
-export const TEMPLATE_VERSION = "1.2";
+export const TEMPLATE_VERSION = "1.3";
 
 export const DOCUMENT_TITLE =
   "MOMAR Exploration Technologies – Partner Collaboration Letter of Intent";
