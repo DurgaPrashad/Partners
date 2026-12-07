@@ -1,12 +1,22 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
-import { requireEnv } from "./env";
 
 export function sha256Hex(data: Uint8Array | string): string {
   return createHash("sha256").update(data).digest("hex");
 }
 
+/**
+ * Server-side key for HMAC tokens and IP hashing.
+ * Prefers APP_SECRET; otherwise falls back to a Supabase server secret that
+ * the Vercel–Supabase integration already provides (never sent to browsers).
+ */
+export const SECRET_ENV_NAMES = ["APP_SECRET", "SUPABASE_JWT_SECRET", "SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY"] as const;
+
 function secret(): string {
-  return requireEnv("APP_SECRET");
+  for (const name of SECRET_ENV_NAMES) {
+    const v = process.env[name];
+    if (v && v.length >= 16) return v;
+  }
+  throw new Error("Missing environment variable APP_SECRET");
 }
 
 /** SHA-256 of the IP plus a server-side salt. The raw IP is never stored. */

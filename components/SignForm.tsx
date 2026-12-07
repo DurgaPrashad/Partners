@@ -37,7 +37,6 @@ export function SignForm({ siteKey }: { siteKey: string }) {
   const [details, setDetails] = useState<DetailsInput>(EMPTY);
   const [method, setMethod] = useState<SigMethod>("typed");
   const [typed, setTyped] = useState("");
-  const [typedTouched, setTypedTouched] = useState(false);
   const [drawn, setDrawn] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [token, setToken] = useState("");
@@ -62,10 +61,7 @@ export function SignForm({ siteKey }: { siteKey: string }) {
         const d = JSON.parse(raw) as { details?: DetailsInput; submissionId?: string; typed?: string };
         if (d.details) setDetails({ ...EMPTY, ...d.details });
         if (d.submissionId) setSubmissionId(d.submissionId);
-        if (d.typed) {
-          setTyped(d.typed);
-          setTypedTouched(true);
-        }
+        if (d.typed) setTyped(d.typed);
       }
     } catch {
       /* ignore corrupted storage */
@@ -77,11 +73,12 @@ export function SignForm({ siteKey }: { siteKey: string }) {
   useEffect(() => {
     if (!hydrated || result) return;
     try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify({ details, submissionId, typed: typedTouched ? typed : "" }));
+      localStorage.setItem(DRAFT_KEY, JSON.stringify({ details, submissionId, typed }));
     } catch {}
-  }, [details, submissionId, typed, typedTouched, hydrated, result]);
+  }, [details, submissionId, typed, hydrated, result]);
 
-  const signatureName = typedTouched ? typed : details.partner_name;
+  // Never pre-filled: the signer types their own signature.
+  const signatureName = typed;
 
   const rendered = useMemo(
     () =>
@@ -178,7 +175,6 @@ export function SignForm({ siteKey }: { siteKey: string }) {
     setResult(null);
     setDetails(EMPTY);
     setTyped("");
-    setTypedTouched(false);
     setDrawn(null);
     setConsent(false);
     setSubmissionId(null);
@@ -282,22 +278,25 @@ export function SignForm({ siteKey }: { siteKey: string }) {
         <div className="mt-3">
           {method === "typed" ? (
             <div>
-              <label htmlFor="signature" className="sr-only">
-                Name to sign with
+              <label htmlFor="signature" className="mb-1.5 block text-[13px] text-muted">
+                Type your full name to sign
               </label>
               <input
                 id="signature"
                 className="field"
-                placeholder="Your full name"
+                placeholder="Type your full name"
+                autoComplete="off"
+                spellCheck={false}
                 value={signatureName}
-                onChange={(e) => {
-                  setTyped(e.target.value);
-                  setTypedTouched(true);
-                }}
+                onChange={(e) => setTyped(e.target.value)}
               />
               <div className="mt-3 flex h-24 items-end overflow-hidden rounded-xl bg-[#FBFBFD] px-5 pb-3" aria-hidden="true">
-                <span className="w-full truncate border-b border-dashed border-[#9AA3B5] pb-1 font-signature text-[40px] leading-none text-[#1B2F6B]">
-                  {signatureName || " "}
+                <span
+                  className={`w-full truncate border-b border-dashed border-[#9AA3B5] pb-1 font-signature text-[40px] leading-none ${
+                    signatureName.trim() ? "text-[#1B2F6B]" : "text-[#C9CED8]"
+                  }`}
+                >
+                  {signatureName.trim() || "Your signature"}
                 </span>
               </div>
             </div>
